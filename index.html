@@ -169,6 +169,11 @@ html,body{overflow-x:clip}
 .paneel li a{display:block;padding:14px 4px;border-bottom:1px solid var(--lijn);text-decoration:none;font:700 17px var(--kop)}
 .paneel .knop{margin:14px 20px 22px;width:calc(100% - 40px)}
 @media (max-width:1120px){.menu,.kop-in>.knop{display:none}.hamburger{display:flex}.spoed{margin-left:auto}.hamburger{margin-left:8px}}
+/* Hamburgermenu op alle schermen (homepage met alles + losse pagina's) */
+.menu{display:none!important}
+.hamburger{display:flex}
+@media (min-width:1121px){.spoed{margin-left:auto}.hamburger{margin-left:10px}}
+@media (min-width:700px){.paneel{left:auto;right:max(16px,calc((100% - 1180px)/2));width:380px;border:1px solid var(--lijn);border-top:0;border-radius:0 0 18px 18px}}
 @media (max-width:1280px) and (min-width:1121px){.merk span{display:none}}
 @media (max-width:520px){.spoed span{display:none}.merk span{display:none}}
 
@@ -662,13 +667,13 @@ legend{font:700 14.5px var(--kop);color:var(--zwart-2);margin-bottom:8px}
       <img src="https://primary.jwwb.nl/public/q/h/g/temp-akzwadbkwebtmnkyedlg/20210727_082011-high-oxi3ut.jpg?enable-io=true&width=400" width="126" height="44" alt="Logo Van Beek Elektrotechniek">
     </a>
     <ul class="menu">
-      <li><a href="#start" data-nav="start">Start</a></li>
-      <li><a href="#diensten" data-nav="diensten">Diensten</a></li>
-      <li><a href="#over" data-nav="over">Over Van Beek</a></li>
-      <li><a href="#projecten" data-nav="projecten">Projecten</a></li>
-      <li><a href="#werkwijze" data-nav="werkwijze">Werkwijze</a></li>
-      <li><a href="#faq" data-nav="faq">FAQ</a></li>
-      <li><a href="#aanvraag" data-nav="contact">Contact</a></li>
+      <li><a href="#start" data-nav="start">Home</a></li>
+      <li><a href="#pagina-diensten" data-nav="diensten">Diensten</a></li>
+      <li><a href="#pagina-over" data-nav="over">Over Van Beek</a></li>
+      <li><a href="#pagina-projecten" data-nav="projecten">Projecten</a></li>
+      <li><a href="#pagina-werkwijze" data-nav="werkwijze">Werkwijze</a></li>
+      <li><a href="#pagina-faq" data-nav="faq">FAQ</a></li>
+      <li><a href="#pagina-contact" data-nav="contact">Contact</a></li>
     </ul>
     <a class="spoed" href="tel:+31652373645"><b>●</b> <span>Storing? Bel</span> 06 52373645</a>
     <a class="knop vol klein" href="#aanvraag" data-soort="offerte">Laat Van Beek komen</a>
@@ -676,13 +681,13 @@ legend{font:700 14.5px var(--kop);color:var(--zwart-2);margin-bottom:8px}
   </div>
   <nav class="paneel" id="paneel" aria-label="Mobiel menu">
     <ul>
-      <li><a href="#start" data-nav="start">Start</a></li>
-      <li><a href="#diensten" data-nav="diensten">Diensten</a></li>
-      <li><a href="#over" data-nav="over">Over Van Beek</a></li>
-      <li><a href="#projecten" data-nav="projecten">Projecten</a></li>
-      <li><a href="#werkwijze" data-nav="werkwijze">Werkwijze</a></li>
-      <li><a href="#faq" data-nav="faq">FAQ</a></li>
-      <li><a href="#aanvraag" data-nav="contact">Contact</a></li>
+      <li><a href="#start" data-nav="start">Home</a></li>
+      <li><a href="#pagina-diensten" data-nav="diensten">Diensten</a></li>
+      <li><a href="#pagina-over" data-nav="over">Over Van Beek</a></li>
+      <li><a href="#pagina-projecten" data-nav="projecten">Projecten</a></li>
+      <li><a href="#pagina-werkwijze" data-nav="werkwijze">Werkwijze</a></li>
+      <li><a href="#pagina-faq" data-nav="faq">FAQ</a></li>
+      <li><a href="#pagina-contact" data-nav="contact">Contact</a></li>
     </ul>
     <a class="knop vol" href="#aanvraag" data-soort="offerte">Vraag een offerte aan</a>
   </nav>
@@ -1230,45 +1235,37 @@ kies();})();</script>
 (function(){var k=document.querySelectorAll('.d-grid > .dienst:not(.breed)');if(!k.length)return;function gelijk(){k.forEach(function(x){x.style.minHeight='';});if(window.matchMedia('(max-width:640px)').matches)return;var m=0;k.forEach(function(x){m=Math.max(m,x.getBoundingClientRect().height);});k.forEach(function(x){x.style.minHeight=m+'px';});}
 window.addEventListener('load',gelijk);window.addEventListener('resize',function(){clearTimeout(gelijk.t);gelijk.t=setTimeout(gelijk,150);});gelijk();})();</script>
 <script>
-/* Pagina's binnen één html: elke menuknop toont een eigen pagina */
+/* Home toont alles; het hamburgermenu opent losse pagina's (#pagina-...) */
 (function(){
   var delen=[].slice.call(document.querySelectorAll('main>[data-pagina]'));
   if(!delen.length)return;
   document.documentElement.classList.add('js-paginas');
   var namen={start:'Elektricien Maarssen',diensten:'Diensten',over:'Over Van Beek',projecten:'Projecten',werkwijze:'Werkwijze en offerte',faq:'Veelgestelde vragen',contact:'Contact'};
-  var basis='Van Beek Elektrotechniek';
-  function paginaVan(id){
-    if(!id||id==='top'||id==='main'||id==='start')return 'start';
-    if(delen.some(function(x){return x.dataset.pagina===id}))return id;
-    var el=document.getElementById(id); if(!el)return null;
-    var s=el.closest('main>[data-pagina]'); return s?s.dataset.pagina:null;
+  var basis='Van Beek Elektrotechniek', huidig=null;
+  function deelVan(el){var s=el&&el.closest('main>[data-pagina]');return s?s.dataset.pagina:null;}
+  function zet(p){
+    var eerste=null;
+    delen.forEach(function(x){var aan=p==='start'||x.dataset.pagina===p;x.classList.toggle('op-pagina',aan);x.classList.remove('eerste');if(aan&&!eerste&&x.tagName==='SECTION')eerste=x;});
+    if(p!=='start'&&eerste)eerste.classList.add('eerste');
+    document.querySelectorAll('[data-nav]').forEach(function(a){if(a.dataset.nav===p)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
+    document.title=namen[p]+' | '+basis; huidig=p;
+    window.dispatchEvent(new Event('resize'));window.dispatchEvent(new Event('scroll'));
   }
-  var huidig=null;
+  function naar(el,glad){var kb=document.querySelector('.kopbalk'),off=(kb?kb.offsetHeight:0)+12;
+    document.documentElement.style.scrollBehavior='auto';
+    requestAnimationFrame(function(){ if(!el)window.scrollTo(0,0); else window.scrollTo({top:el.getBoundingClientRect().top+scrollY-off,behavior:glad?'smooth':'auto'}); setTimeout(function(){document.documentElement.style.scrollBehavior='';},60);});}
   function toon(){
     var id=decodeURIComponent(location.hash.slice(1));
-    var p=paginaVan(id)||'start', eerste=null;
-    delen.forEach(function(x){var aan=x.dataset.pagina===p; x.classList.toggle('op-pagina',aan); x.classList.remove('eerste'); if(aan&&!eerste&&x.tagName==='SECTION')eerste=x;});
-    if(eerste)eerste.classList.add('eerste');
-    document.querySelectorAll('[data-nav]').forEach(function(a){ if(a.dataset.nav===p)a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });
-    document.title=namen[p]+' | '+basis;
-    var el=id?document.getElementById(id):null;
-    var naarBoven=!el||el===eerste||id===p||id==='start'||id==='top';
-    var zelfde=huidig===p;
-    if(!zelfde||naarBoven){ document.documentElement.style.scrollBehavior='auto'; window.scrollTo(0,0); }
-    requestAnimationFrame(function(){
-      if(naarBoven){ window.scrollTo(0,0); }
-      else if(el){ var kb=document.getElementById('kopbalk'), off=(kb?kb.offsetHeight:0)+12; window.scrollTo({top:el.getBoundingClientRect().top+scrollY-off, behavior: zelfde?'smooth':'auto'}); }
-      setTimeout(function(){ document.documentElement.style.scrollBehavior=''; },50);
-    });
-    huidig=p;
-    window.dispatchEvent(new Event('resize')); window.dispatchEvent(new Event('scroll'));
+    if(id.indexOf('pagina-')===0){ var p=id.slice(7); if(!namen[p])p='start'; zet(p); window.scrollTo(0,0); naar(null); return; }
+    if(!id||id==='start'||id==='top'||id==='main'){ zet('start'); window.scrollTo(0,0); naar(null); return; }
+    var el=document.getElementById(id); if(!el){ zet('start'); naar(null); return; }
+    var d=deelVan(el);
+    if(huidig===null||huidig==='start'||!d){ var was=huidig; zet('start'); naar(el, was==='start'); return; }
+    if(d===huidig){ naar(el,true); return; }
+    zet(d); window.scrollTo(0,0); naar(el,false);
   }
   window.addEventListener('hashchange',toon);
-  document.addEventListener('click',function(e){
-    var a=e.target.closest('a[href^="#"]'); if(!a)return;
-    var h=a.getAttribute('href'); if(h.length<2)return;
-    if(h===location.hash){ e.preventDefault(); toon(); }
-  });
+  document.addEventListener('click',function(e){var a=e.target.closest('a[href^="#"]');if(!a)return;var h=a.getAttribute('href');if(h.length>1&&h===location.hash){e.preventDefault();toon();}});
   toon();
 })();
 </script>
